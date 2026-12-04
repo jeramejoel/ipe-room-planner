@@ -1627,11 +1627,42 @@ function buildCutList(){
   const fi=framing.interior;
   row('Booth inside (finished)',`${fIn(fi[0])} × ${fIn(fi[1])} × ${fIn(fi[2])} tall`,`${(fi[0]*fi[1]/144).toFixed(0)} sq ft`);
   row('Drywall 5/8" 4×8 sheets, 2 layers (outer leaf room side, inner leaf booth side, lid)',`${Math.ceil(framing.dwSqft/32*1.12)}`,`${framing.dwSqft.toFixed(0)} sq ft; damping compound between layers`);
-  row('Mineral wool batts (3 1/2" walls, 5 1/2" lid)',`${framing.insSqft.toFixed(0)} sq ft`);
+  {const lidSq=(IN_E-IN_W)*(IN_S-IN_N)/144,wallSq=framing.insSqft-lidSq;
+    row('Mineral wool for the booth walls: ROCKWOOL Safe\'n\'Sound 3" × 15 1/4" × 47" (12 batts, 59.7 sq ft a bag)',`${Math.ceil(wallSq/59.7*1.1)} bags`,`${wallSq.toFixed(0)} sq ft across both leaves; offcuts fill the short top of each bay`);
+    row('Mineral wool for the booth lid: ROCKWOOL Comfortbatt R-23, 5 1/2" (8 batts, 39.8 sq ft a bag)',`${Math.ceil(lidSq/39.8)} bag`,`${lidSq.toFixed(0)} sq ft; fills the 2x6 joist depth`);
+    const sheets2=Math.ceil(framing.dwSqft/2/32),tubes=sheets2*2;
+    row('Damping compound between the drywall layers (28 oz tubes, 12 to a case)',`${tubes} tubes (${Math.ceil(tubes/12)} cases)`,`2 tubes on each of the ${sheets2} second-layer sheets`);}
   row('Solid-core prehung doors with a vision lite',`2 × ${DOOR_W}"`,`${LITE_W}" × ${LITE_T-LITE_B}" laminated glass lite at ${fIn(LITE_B)} to ${fIn(LITE_T)}; outer swings out, inner swings in; perimeter seals + automatic door bottoms`);
   row('Studio window above the bar',`${WIN_W}" × ${WIN_H}" opening, sill at ${fIn(WIN_SILL)}`,`2 panes of laminated glass, different thickness (1/4" + 3/8"), one per leaf, inner pane tilted 5°; rough opening ${fIn(WIN_W+1)} × ${fIn(WIN_H+1)} in both leaves; line the jamb with black felt`);
-  row('Sill gasket under every bottom plate + acoustic sealant at every edge','about 2 tubes per wall');
+  row('Sill gasket under every bottom plate + acoustic sealant at every edge','about 14 tubes + 2 rolls of gasket','about 2 tubes per wall (6 walls) and 2 for the lid');
   row('Air gap','1" everywhere between leaves and between the inner leaf and the room walls; nothing may bridge it');
+  row('Ventilation (not drawn in the model yet)','1 set','a sealed booth needs quiet fresh air: 2 baffled vent boxes (supply low, return high) and a quiet inline fan, sealed through both leaves');
+  row('Electrical (not drawn in the model yet)','as needed','outlets and a light inside the booth; seal every box and any line through the walls with putty pads');
+  sec('Room wall insulation (north and east, inside the stud bays)');
+  {const nSq=(WALL.N.L*state.ceil-36*81)/144,eSq=WALL.E.L*state.ceil/144,tot=nSq+eSq;
+    row('North wall, less the 36" door',`${nSq.toFixed(0)} sq ft`);
+    row('East wall',`${eSq.toFixed(0)} sq ft`);
+    row('ROCKWOOL Safe\'n\'Sound 3" for 2x4 walls (59.7 sq ft a bag)',`${Math.ceil(tot/59.7*1.2)} bags`,`${tot.toFixed(0)} sq ft; at ${fFt(state.ceil)} each bay takes 2 full batts plus a cut third. For 2x6 walls use Comfortbatt R-23 instead: ${Math.ceil(tot/39.8)} bags. For board over the outside face, about ${tot.toFixed(0)} sq ft of mineral wool board. Wall lengths came from a hand drawing, so measure before buying.`);}
+  sec('Booth cost estimate (materials, before tax; prices checked 2026-12-03)');
+  {const C=[
+    ['Framing lumber (2x4, 2x6, 2x10) + 3" framing screws',480,560,640],
+    ['5/8" drywall, 4×8 sheets',450,500,550],
+    ['Damping compound, 2 cases',330,450,540],
+    ['Mineral wool for the booth (walls + lid)',470,520,590],
+    ['Acoustic sealant, about 14 tubes',170,220,280],
+    ['Sill gasket',25,30,40],
+    ['Drywall screws, tape, mud and bead',60,80,100],
+    ['2 solid-core prehung 32" doors with a half lite',760,850,940],
+    ['Door seals: perimeter gasket + automatic door bottom, both doors',260,350,490],
+    ['Lever sets',40,60,80],
+    ['Window glass: 1/4" + 3/8" laminated panes, 72" × 24"',780,1160,2160],
+    ['Window stops and black felt for the jamb',30,40,50]];
+    const $=n=>'$'+n.toLocaleString('en-US');let lo=0,mid=0,hi=0;
+    C.forEach(([t,a,m,b])=>{lo+=a;mid+=m;hi+=b;row(t,`about ${$(m)}`,`${$(a)} to ${$(b)}`);});
+    row('<b>Booth total</b>',`<b>about ${$(mid)}</b>`,`${$(lo)} to ${$(hi)}, plus sales tax. The window glass is the biggest swing: two local glass-shop quotes tighten it most.`);
+    row('Not in the total: ventilation','about $150 to $400','do-it-yourself baffled boxes and a quiet fan');
+    row('Not in the total: electrical and labor','varies','this estimate assumes you build it yourself');
+    row('Room wall insulation (north + east, separate from the booth)','about $470 to $590','7 bags at about $67 to $84 a bag');}
   sec('Fasteners and finish');
   const slatScrews=panels.reduce((a,p)=>a+p.k*(p.run.door?3:p.nr)*2,0);
   row(`Stainless #8 × ${fIn16(SCREW)} screws, through the 2x4 rail into the ipe`,`${slatScrews} + ${spare(slatScrews)} spare`,`2 per board per rail; ${fIn16(SCREW-RAIL_T)} into a ${fIn(SLAT_T)} board, so the point stops short of the face. Predrill and countersink, ipe is very hard`);
